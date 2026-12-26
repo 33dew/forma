@@ -1,0 +1,31 @@
+{
+  "invoice": {
+    "issueDate": "2026-12-18",
+    "saleDate": "2026-12-17",
+    "dueDate": "2027-01-01",
+    "payment": "przelew, 14 dni",
+    "account": "00 1140 0000 0000 1234 5678 9012",
+    "number": "FV/2027/01/0001",
+    "ksef": ""
+  },
+  "seller": {
+    "name": "Palarnia Ziarno sp. z o.o.",
+    "address": "ul. Portowa 8/2, 81-350 Gdynia",
+    "nip": "586-234-17-90",
+    "krs": "0000000000"
+  },
+  "client": {
+    "name": "Bistro Mewa",
+    "address": "ul. Morska 1, 81-001 Gdynia",
+    "nip": "958-000-11-22"
+  },
+  "items": [
+    {
+      "name": "Kawa Etiopia Guji",
+      "qty": 3,
+      "unit": "szt.",
+      "price": 89,
+      "vat": 23
+    }
+  ]
+}

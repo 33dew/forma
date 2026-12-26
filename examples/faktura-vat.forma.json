@@ -1,0 +1,1468 @@
+{
+  "id": "ddjd102tt",
+  "title": "Faktura VAT, krajowa",
+  "target": "pdf",
+  "schema": [
+    {
+      "key": "invoice",
+      "label": "Faktura",
+      "type": "object",
+      "children": [
+        {
+          "key": "number",
+          "label": "Numer faktury",
+          "type": "text"
+        },
+        {
+          "key": "issueDate",
+          "label": "Data wystawienia",
+          "type": "date"
+        },
+        {
+          "key": "saleDate",
+          "label": "Data sprzedaży",
+          "type": "date"
+        },
+        {
+          "key": "dueDate",
+          "label": "Termin płatności",
+          "type": "date"
+        },
+        {
+          "key": "payment",
+          "label": "Sposób płatności",
+          "type": "text"
+        },
+        {
+          "key": "account",
+          "label": "Numer rachunku",
+          "type": "iban"
+        },
+        {
+          "key": "ksef",
+          "label": "Numer KSeF",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "key": "seller",
+      "label": "Sprzedawca",
+      "type": "object",
+      "children": [
+        {
+          "key": "name",
+          "label": "Nazwa sprzedawcy",
+          "type": "text"
+        },
+        {
+          "key": "address",
+          "label": "Adres sprzedawcy",
+          "type": "address"
+        },
+        {
+          "key": "nip",
+          "label": "NIP sprzedawcy",
+          "type": "nip"
+        },
+        {
+          "key": "krs",
+          "label": "KRS",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "key": "client",
+      "label": "Nabywca",
+      "type": "object",
+      "children": [
+        {
+          "key": "name",
+          "label": "Nazwa klienta",
+          "type": "text"
+        },
+        {
+          "key": "address",
+          "label": "Adres klienta",
+          "type": "address"
+        },
+        {
+          "key": "nip",
+          "label": "NIP klienta",
+          "type": "nip"
+        }
+      ]
+    },
+    {
+      "key": "items",
+      "label": "Pozycje",
+      "type": "array",
+      "children": [
+        {
+          "key": "name",
+          "label": "Nazwa",
+          "type": "text"
+        },
+        {
+          "key": "qty",
+          "label": "Ilość",
+          "type": "number"
+        },
+        {
+          "key": "unit",
+          "label": "Jednostka",
+          "type": "text"
+        },
+        {
+          "key": "price",
+          "label": "Cena",
+          "type": "money"
+        },
+        {
+          "key": "vat",
+          "label": "VAT",
+          "type": "percent"
+        }
+      ]
+    }
+  ],
+  "computed": [
+    {
+      "id": "net",
+      "label": "Netto",
+      "expr": "zaokr(item.qty × item.price, 2)",
+      "scope": "items",
+      "steps": []
+    },
+    {
+      "id": "vatAmount",
+      "label": "Kwota VAT",
+      "expr": "zaokr(net × item.vat / 100, 2)",
+      "scope": "items",
+      "steps": []
+    },
+    {
+      "id": "gross",
+      "label": "Brutto",
+      "expr": "net + vatAmount",
+      "scope": "items",
+      "steps": []
+    },
+    {
+      "id": "sumNet",
+      "label": "Σ netto",
+      "expr": "suma(items, net)",
+      "steps": []
+    },
+    {
+      "id": "sumVat",
+      "label": "Σ VAT",
+      "expr": "suma(items, vatAmount)",
+      "steps": []
+    },
+    {
+      "id": "sumGross",
+      "label": "Σ brutto",
+      "expr": "suma(items, gross)",
+      "steps": []
+    },
+    {
+      "id": "toPay",
+      "label": "Do zapłaty",
+      "expr": "sumNet + sumVat",
+      "steps": [
+        {
+          "kind": "money",
+          "currency": "PLN"
+        }
+      ]
+    },
+    {
+      "id": "toPayWords",
+      "label": "Do zapłaty, słownie",
+      "expr": "sumNet + sumVat",
+      "steps": [
+        {
+          "kind": "round",
+          "digits": 2
+        },
+        {
+          "kind": "money",
+          "currency": "PLN"
+        },
+        {
+          "kind": "words",
+          "currency": "PLN"
+        }
+      ],
+      "note": "VAT zaokrąglany w każdej pozycji."
+    },
+    {
+      "id": "itemCount",
+      "label": "Liczba pozycji",
+      "expr": "liczba(items)",
+      "steps": [],
+      "fmt": "number"
+    }
+  ],
+  "datasets": [
+    {
+      "id": "kontra",
+      "name": "Kontra, 6 pozycji",
+      "data": {
+        "invoice": {
+          "issueDate": "2026-12-18",
+          "saleDate": "2026-12-17",
+          "dueDate": "2027-01-01",
+          "payment": "przelew, 14 dni",
+          "account": "00 1140 0000 0000 1234 5678 9012",
+          "number": "FV/2026/12/0147",
+          "ksef": "5862341790-20261218-0A1B2C3D4E5F-7A"
+        },
+        "seller": {
+          "name": "Palarnia Ziarno sp. z o.o.",
+          "address": "ul. Portowa 8/2, 81-350 Gdynia",
+          "nip": "586-234-17-90",
+          "krs": "0000000000"
+        },
+        "client": {
+          "name": "Kawiarnia Kontra Anna Lis",
+          "address": "ul. Wilcza 41, 00-679 Warszawa",
+          "nip": "525-218-64-37"
+        },
+        "items": [
+          {
+            "name": "Kawa Etiopia Guji",
+            "qty": 24,
+            "unit": "szt.",
+            "price": 89,
+            "vat": 23
+          },
+          {
+            "name": "Kawa Brazylia Santos",
+            "qty": 40,
+            "unit": "szt.",
+            "price": 64,
+            "vat": 23
+          },
+          {
+            "name": "Sok jabłkowy tłoczony",
+            "qty": 60,
+            "unit": "szt.",
+            "price": 7.2,
+            "vat": 5
+          },
+          {
+            "name": "Książka „Espresso od podstaw”",
+            "qty": 10,
+            "unit": "szt.",
+            "price": 48,
+            "vat": 5
+          },
+          {
+            "name": "Catering podczas szkolenia",
+            "qty": 12,
+            "unit": "os.",
+            "price": 45,
+            "vat": 8
+          },
+          {
+            "name": "Szkolenie baristyczne, 1 dzień",
+            "qty": 1,
+            "unit": "usł.",
+            "price": 1800,
+            "vat": 23
+          }
+        ]
+      }
+    },
+    {
+      "id": "big",
+      "name": "Duże zamówienie, 34 pozycje",
+      "data": {
+        "invoice": {
+          "issueDate": "2026-12-18",
+          "saleDate": "2026-12-17",
+          "dueDate": "2027-01-01",
+          "payment": "przelew, 14 dni",
+          "account": "00 1140 0000 0000 1234 5678 9012",
+          "number": "FV/2026/12/0152",
+          "ksef": "5862341790-20261218-9F8E7D6C5B4A-3C"
+        },
+        "seller": {
+          "name": "Palarnia Ziarno sp. z o.o.",
+          "address": "ul. Portowa 8/2, 81-350 Gdynia",
+          "nip": "586-234-17-90",
+          "krs": "0000000000"
+        },
+        "client": {
+          "name": "Kawiarnia Kontra Anna Lis",
+          "address": "ul. Wilcza 41, 00-679 Warszawa",
+          "nip": "525-218-64-37"
+        },
+        "items": [
+          {
+            "name": "Kawa Etiopia Guji, ziarno 1 kg",
+            "qty": 24,
+            "unit": "szt.",
+            "price": 89,
+            "vat": 23
+          },
+          {
+            "name": "Kawa Brazylia Santos, ziarno 1 kg",
+            "qty": 40,
+            "unit": "szt.",
+            "price": 64,
+            "vat": 23
+          },
+          {
+            "name": "Kawa Kolumbia Huila, ziarno 1 kg",
+            "qty": 12,
+            "unit": "szt.",
+            "price": 82,
+            "vat": 23
+          },
+          {
+            "name": "Kawa Kenia Nyeri, ziarno 250 g",
+            "qty": 20,
+            "unit": "szt.",
+            "price": 36,
+            "vat": 23
+          },
+          {
+            "name": "Kawa bezkofeinowa Meksyk, 1 kg",
+            "qty": 6,
+            "unit": "szt.",
+            "price": 94,
+            "vat": 23
+          },
+          {
+            "name": "Espresso Portowe, ziarno 1 kg",
+            "qty": 30,
+            "unit": "szt.",
+            "price": 71,
+            "vat": 23
+          },
+          {
+            "name": "Espresso Portowe, mielona 250 g",
+            "qty": 24,
+            "unit": "szt.",
+            "price": 22,
+            "vat": 23
+          },
+          {
+            "name": "Herbata Sencha, liść 100 g",
+            "qty": 10,
+            "unit": "szt.",
+            "price": 19,
+            "vat": 23
+          },
+          {
+            "name": "Herbata Assam, liść 100 g",
+            "qty": 10,
+            "unit": "szt.",
+            "price": 17,
+            "vat": 23
+          },
+          {
+            "name": "Sok jabłkowy tłoczony 100%, 1 l",
+            "qty": 60,
+            "unit": "szt.",
+            "price": 7.2,
+            "vat": 5
+          },
+          {
+            "name": "Sok gruszkowy tłoczony 100%, 1 l",
+            "qty": 48,
+            "unit": "szt.",
+            "price": 7.9,
+            "vat": 5
+          },
+          {
+            "name": "Książka „Espresso od podstaw”",
+            "qty": 10,
+            "unit": "szt.",
+            "price": 48,
+            "vat": 5
+          },
+          {
+            "name": "Filtry papierowe V60, 100 szt.",
+            "qty": 15,
+            "unit": "op.",
+            "price": 24.5,
+            "vat": 23
+          },
+          {
+            "name": "Filtry papierowe Chemex, 100 szt.",
+            "qty": 6,
+            "unit": "op.",
+            "price": 43.9,
+            "vat": 23
+          },
+          {
+            "name": "Dripper ceramiczny V60",
+            "qty": 4,
+            "unit": "szt.",
+            "price": 79,
+            "vat": 23
+          },
+          {
+            "name": "Dzbanek do mleka 350 ml",
+            "qty": 3,
+            "unit": "szt.",
+            "price": 69,
+            "vat": 23
+          },
+          {
+            "name": "Dzbanek do mleka 600 ml",
+            "qty": 3,
+            "unit": "szt.",
+            "price": 85,
+            "vat": 23
+          },
+          {
+            "name": "Tamper 58 mm",
+            "qty": 2,
+            "unit": "szt.",
+            "price": 149,
+            "vat": 23
+          },
+          {
+            "name": "Mata do ubijania",
+            "qty": 4,
+            "unit": "szt.",
+            "price": 39,
+            "vat": 23
+          },
+          {
+            "name": "Waga baristyczna z timerem",
+            "qty": 2,
+            "unit": "szt.",
+            "price": 189,
+            "vat": 23
+          },
+          {
+            "name": "Środek do czyszczenia grup, 900 g",
+            "qty": 6,
+            "unit": "szt.",
+            "price": 56,
+            "vat": 23
+          },
+          {
+            "name": "Odkamieniacz do ekspresu, 1 l",
+            "qty": 8,
+            "unit": "szt.",
+            "price": 34,
+            "vat": 23
+          },
+          {
+            "name": "Szczotka do grup",
+            "qty": 5,
+            "unit": "szt.",
+            "price": 29,
+            "vat": 23
+          },
+          {
+            "name": "Filiżanka espresso 70 ml",
+            "qty": 36,
+            "unit": "szt.",
+            "price": 21,
+            "vat": 23
+          },
+          {
+            "name": "Filiżanka cappuccino 180 ml",
+            "qty": 36,
+            "unit": "szt.",
+            "price": 26,
+            "vat": 23
+          },
+          {
+            "name": "Filiżanka latte 280 ml",
+            "qty": 24,
+            "unit": "szt.",
+            "price": 29,
+            "vat": 23
+          },
+          {
+            "name": "Kubek papierowy 250 ml, 50 szt.",
+            "qty": 40,
+            "unit": "op.",
+            "price": 18.5,
+            "vat": 23
+          },
+          {
+            "name": "Kubek papierowy 350 ml, 50 szt.",
+            "qty": 40,
+            "unit": "op.",
+            "price": 21.5,
+            "vat": 23
+          },
+          {
+            "name": "Wieczko do kubka, 50 szt.",
+            "qty": 60,
+            "unit": "op.",
+            "price": 12,
+            "vat": 23
+          },
+          {
+            "name": "Syrop waniliowy 700 ml",
+            "qty": 6,
+            "unit": "szt.",
+            "price": 32,
+            "vat": 23
+          },
+          {
+            "name": "Syrop karmelowy 700 ml",
+            "qty": 6,
+            "unit": "szt.",
+            "price": 32,
+            "vat": 23
+          },
+          {
+            "name": "Kakao 22%, 1 kg",
+            "qty": 8,
+            "unit": "szt.",
+            "price": 68,
+            "vat": 23
+          },
+          {
+            "name": "Catering podczas szkolenia",
+            "qty": 12,
+            "unit": "os.",
+            "price": 45,
+            "vat": 8
+          },
+          {
+            "name": "Szkolenie baristyczne, 1 dzień",
+            "qty": 1,
+            "unit": "usł.",
+            "price": 1800,
+            "vat": 23
+          }
+        ]
+      }
+    },
+    {
+      "id": "private",
+      "name": "Osoba prywatna, bez NIP",
+      "data": {
+        "invoice": {
+          "issueDate": "2026-12-18",
+          "saleDate": "2026-12-17",
+          "dueDate": "2027-01-01",
+          "payment": "karta",
+          "account": "00 1140 0000 0000 1234 5678 9012",
+          "number": "FV/2026/12/0149",
+          "ksef": ""
+        },
+        "seller": {
+          "name": "Palarnia Ziarno sp. z o.o.",
+          "address": "ul. Portowa 8/2, 81-350 Gdynia",
+          "nip": "586-234-17-90",
+          "krs": "0000000000"
+        },
+        "client": {
+          "name": "Jan Nowak",
+          "address": "ul. Długa 5/3, 80-831 Gdańsk",
+          "nip": ""
+        },
+        "items": [
+          {
+            "name": "Zestaw degustacyjny kaw",
+            "qty": 1,
+            "unit": "szt.",
+            "price": 200,
+            "vat": 23
+          },
+          {
+            "name": "Warsztaty kawowe dla 1 os.",
+            "qty": 1,
+            "unit": "usł.",
+            "price": 66.67,
+            "vat": 8
+          }
+        ]
+      }
+    },
+    {
+      "id": "single",
+      "name": "Jedna pozycja, bez KSeF",
+      "data": {
+        "invoice": {
+          "issueDate": "2026-12-18",
+          "saleDate": "2026-12-17",
+          "dueDate": "2027-01-01",
+          "payment": "przelew, 14 dni",
+          "account": "00 1140 0000 0000 1234 5678 9012",
+          "number": "FV/2026/12/0150",
+          "ksef": ""
+        },
+        "seller": {
+          "name": "Palarnia Ziarno sp. z o.o.",
+          "address": "ul. Portowa 8/2, 81-350 Gdynia",
+          "nip": "586-234-17-90",
+          "krs": "0000000000"
+        },
+        "client": {
+          "name": "Kawiarnia Kontra Anna Lis",
+          "address": "ul. Wilcza 41, 00-679 Warszawa",
+          "nip": "525-218-64-37"
+        },
+        "items": [
+          {
+            "name": "Szkolenie baristyczne, 1 dzień",
+            "qty": 1,
+            "unit": "usł.",
+            "price": 1800,
+            "vat": 23
+          }
+        ]
+      }
+    }
+  ],
+  "brand": {
+    "name": "Palarnia Ziarno",
+    "primary": "#1F3B2D",
+    "accent": "#B5471B",
+    "ink": "#16181D",
+    "muted": "#626979",
+    "line": "#E0E3E8",
+    "font": "Instrument Sans",
+    "logoText": "Gdynia, od 2014"
+  },
+  "page": {
+    "size": "A4",
+    "margin": 44,
+    "header": [
+      {
+        "id": "bdjd24qur",
+        "type": "columns",
+        "name": "Nagłówek strony",
+        "widths": [
+          1,
+          1
+        ],
+        "columns": [
+          [
+            {
+              "id": "bdjd11321",
+              "type": "logo",
+              "name": "Logo i nazwa",
+              "title": [
+                {
+                  "t": "text",
+                  "v": "Palarnia Ziarno"
+                }
+              ],
+              "subtitle": [
+                {
+                  "t": "text",
+                  "v": "Gdynia, od 2014"
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "id": "bdjd22ae0",
+              "type": "text",
+              "variant": "title",
+              "content": [
+                {
+                  "t": "text",
+                  "v": "Faktura VAT"
+                }
+              ],
+              "name": "Tytuł",
+              "style": {
+                "align": "right"
+              }
+            },
+            {
+              "id": "bdjd23wxy",
+              "type": "text",
+              "variant": "h3",
+              "content": [
+                {
+                  "t": "var",
+                  "path": "invoice.number"
+                }
+              ],
+              "name": "Numer",
+              "style": {
+                "align": "right"
+              }
+            }
+          ]
+        ]
+      }
+    ],
+    "headerNext": [
+      {
+        "id": "bdjd274j2",
+        "type": "columns",
+        "name": "Nagłówek, kolejne strony",
+        "widths": [
+          1,
+          1
+        ],
+        "columns": [
+          [
+            {
+              "id": "bdjd2502u",
+              "type": "text",
+              "variant": "strong",
+              "content": [
+                {
+                  "t": "text",
+                  "v": "Palarnia Ziarno"
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "id": "bdjd26rt0",
+              "type": "text",
+              "variant": "body",
+              "content": [
+                {
+                  "t": "text",
+                  "v": "Faktura VAT "
+                },
+                {
+                  "t": "var",
+                  "path": "invoice.number"
+                },
+                {
+                  "t": "text",
+                  "v": ", ciąg dalszy"
+                }
+              ],
+              "style": {
+                "align": "right"
+              }
+            }
+          ]
+        ],
+        "style": {
+          "border": "line",
+          "padding": 0,
+          "marginBottom": 6
+        }
+      }
+    ],
+    "footer": [
+      {
+        "id": "bdjd2a15f",
+        "type": "columns",
+        "name": "Stopka",
+        "widths": [
+          3,
+          1
+        ],
+        "columns": [
+          [
+            {
+              "id": "bdjd287rw",
+              "type": "text",
+              "variant": "small",
+              "content": [
+                {
+                  "t": "var",
+                  "path": "seller.name"
+                },
+                {
+                  "t": "text",
+                  "v": ", KRS "
+                },
+                {
+                  "t": "var",
+                  "path": "seller.krs"
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "id": "bdjd29krp",
+              "type": "text",
+              "variant": "small",
+              "content": [
+                {
+                  "t": "text",
+                  "v": "Strona "
+                },
+                {
+                  "t": "page"
+                },
+                {
+                  "t": "text",
+                  "v": " z "
+                },
+                {
+                  "t": "pages"
+                }
+              ],
+              "style": {
+                "align": "right"
+              }
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "body": [
+    {
+      "id": "bdjd2jd0s",
+      "type": "columns",
+      "name": "Daty i płatność",
+      "widths": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "columns": [
+        [
+          {
+            "id": "bdjd2bi17",
+            "type": "text",
+            "variant": "label",
+            "content": [
+              {
+                "t": "text",
+                "v": "Data wystawienia"
+              }
+            ]
+          },
+          {
+            "id": "bdjd2c6f0",
+            "type": "text",
+            "variant": "body",
+            "content": [
+              {
+                "t": "var",
+                "path": "invoice.issueDate"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "id": "bdjd2dxh9",
+            "type": "text",
+            "variant": "label",
+            "content": [
+              {
+                "t": "text",
+                "v": "Data sprzedaży"
+              }
+            ]
+          },
+          {
+            "id": "bdjd2eqq7",
+            "type": "text",
+            "variant": "body",
+            "content": [
+              {
+                "t": "var",
+                "path": "invoice.saleDate"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "id": "bdjd2feut",
+            "type": "text",
+            "variant": "label",
+            "content": [
+              {
+                "t": "text",
+                "v": "Termin płatności"
+              }
+            ]
+          },
+          {
+            "id": "bdjd2gmo0",
+            "type": "text",
+            "variant": "body",
+            "content": [
+              {
+                "t": "var",
+                "path": "invoice.dueDate"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "id": "bdjd2hmpw",
+            "type": "text",
+            "variant": "label",
+            "content": [
+              {
+                "t": "text",
+                "v": "Sposób płatności"
+              }
+            ]
+          },
+          {
+            "id": "bdjd2ir7p",
+            "type": "text",
+            "variant": "body",
+            "content": [
+              {
+                "t": "var",
+                "path": "invoice.payment"
+              }
+            ]
+          }
+        ]
+      ],
+      "style": {
+        "marginTop": 26
+      }
+    },
+    {
+      "id": "bdjd2s9cf",
+      "type": "columns",
+      "name": "Sprzedawca, nabywca",
+      "widths": [
+        1,
+        1
+      ],
+      "columns": [
+        [
+          {
+            "id": "bdjd2kuh2",
+            "type": "text",
+            "variant": "label",
+            "content": [
+              {
+                "t": "text",
+                "v": "Sprzedawca"
+              }
+            ]
+          },
+          {
+            "id": "bdjd2lzej",
+            "type": "text",
+            "variant": "strong",
+            "content": [
+              {
+                "t": "var",
+                "path": "seller.name"
+              }
+            ]
+          },
+          {
+            "id": "bdjd2mu9e",
+            "type": "text",
+            "variant": "body",
+            "content": [
+              {
+                "t": "var",
+                "path": "seller.address"
+              }
+            ]
+          },
+          {
+            "id": "bdjd2nn72",
+            "type": "text",
+            "variant": "body",
+            "content": [
+              {
+                "t": "text",
+                "v": "NIP "
+              },
+              {
+                "t": "var",
+                "path": "seller.nip"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "id": "bdjd2obmp",
+            "type": "text",
+            "variant": "label",
+            "content": [
+              {
+                "t": "text",
+                "v": "Nabywca"
+              }
+            ]
+          },
+          {
+            "id": "bdjd2pjlk",
+            "type": "text",
+            "variant": "strong",
+            "content": [
+              {
+                "t": "var",
+                "path": "client.name"
+              }
+            ]
+          },
+          {
+            "id": "bdjd2qhxc",
+            "type": "text",
+            "variant": "body",
+            "content": [
+              {
+                "t": "var",
+                "path": "client.address"
+              }
+            ]
+          },
+          {
+            "id": "bdjd2r688",
+            "type": "text",
+            "variant": "body",
+            "content": [
+              {
+                "t": "text",
+                "v": "NIP "
+              },
+              {
+                "t": "var",
+                "path": "client.nip"
+              }
+            ],
+            "name": "NIP nabywcy",
+            "condition": {
+              "join": "and",
+              "rules": [
+                {
+                  "left": "client.nip",
+                  "op": "notEmpty",
+                  "right": ""
+                }
+              ],
+              "otherwise": "hide"
+            }
+          }
+        ]
+      ],
+      "style": {
+        "marginTop": 18
+      }
+    },
+    {
+      "id": "bdjd210tms",
+      "type": "table",
+      "name": "Pozycje",
+      "source": "items",
+      "itemName": "item",
+      "columns": [
+        {
+          "id": "cdjd2tjim",
+          "header": "Lp.",
+          "cell": [
+            {
+              "t": "var",
+              "path": "index"
+            }
+          ],
+          "align": "left",
+          "width": 0.45
+        },
+        {
+          "id": "cdjd2urys",
+          "header": "Nazwa towaru lub usługi",
+          "cell": [
+            {
+              "t": "var",
+              "path": "item.name"
+            }
+          ],
+          "align": "left",
+          "width": 3.6
+        },
+        {
+          "id": "cdjd2vn5o",
+          "header": "Ilość",
+          "cell": [
+            {
+              "t": "var",
+              "path": "item.qty"
+            },
+            {
+              "t": "text",
+              "v": " "
+            },
+            {
+              "t": "var",
+              "path": "item.unit"
+            }
+          ],
+          "align": "right",
+          "width": 0.9
+        },
+        {
+          "id": "cdjd2w0uc",
+          "header": "Cena netto",
+          "cell": [
+            {
+              "t": "var",
+              "path": "item.price"
+            }
+          ],
+          "align": "right",
+          "width": 1.1
+        },
+        {
+          "id": "cdjd2xfea",
+          "header": "VAT",
+          "cell": [
+            {
+              "t": "var",
+              "path": "item.vat"
+            }
+          ],
+          "align": "right",
+          "width": 0.7
+        },
+        {
+          "id": "cdjd2yd39",
+          "header": "Netto",
+          "cell": [
+            {
+              "t": "fx",
+              "id": "net"
+            }
+          ],
+          "align": "right",
+          "width": 1.15
+        },
+        {
+          "id": "cdjd2z0dx",
+          "header": "Brutto",
+          "cell": [
+            {
+              "t": "fx",
+              "id": "gross"
+            }
+          ],
+          "align": "right",
+          "width": 1.15
+        }
+      ],
+      "repeatHeader": true,
+      "noSplitRow": true,
+      "minRows": 3,
+      "whenEmpty": "hide",
+      "rowLine": true,
+      "carryOver": "net",
+      "style": {
+        "marginTop": 22
+      }
+    },
+    {
+      "id": "bdjd21d67w",
+      "type": "columns",
+      "name": "Podsumowanie",
+      "widths": [
+        1,
+        1.15
+      ],
+      "columns": [
+        [
+          {
+            "id": "bdjd211oju",
+            "type": "text",
+            "variant": "label",
+            "content": [
+              {
+                "t": "text",
+                "v": "Kwota słownie"
+              }
+            ]
+          },
+          {
+            "id": "bdjd2124bw",
+            "type": "text",
+            "variant": "body",
+            "content": [
+              {
+                "t": "fx",
+                "id": "toPayWords"
+              }
+            ],
+            "name": "Kwota słownie"
+          },
+          {
+            "id": "bdjd213c3q",
+            "type": "text",
+            "variant": "label",
+            "content": [
+              {
+                "t": "text",
+                "v": "Rachunek do wpłaty"
+              }
+            ],
+            "style": {
+              "marginTop": 10
+            }
+          },
+          {
+            "id": "bdjd214amu",
+            "type": "text",
+            "variant": "body",
+            "content": [
+              {
+                "t": "var",
+                "path": "invoice.account"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "id": "bdjd219fv5",
+            "type": "table",
+            "name": "Podsumowanie VAT",
+            "source": "grupuj(items, item.vat)",
+            "itemName": "group",
+            "columns": [
+              {
+                "id": "cdjd215d2t",
+                "header": "Stawka",
+                "cell": [
+                  {
+                    "t": "expr",
+                    "src": "group.key",
+                    "label": "Stawka",
+                    "fmt": "percent"
+                  }
+                ],
+                "align": "left",
+                "width": 1
+              },
+              {
+                "id": "cdjd216xa5",
+                "header": "Netto",
+                "cell": [
+                  {
+                    "t": "expr",
+                    "src": "suma(group.items, net)",
+                    "label": "Σ netto stawki",
+                    "fmt": "money"
+                  }
+                ],
+                "align": "right",
+                "width": 1.2
+              },
+              {
+                "id": "cdjd21716p",
+                "header": "VAT",
+                "cell": [
+                  {
+                    "t": "expr",
+                    "src": "suma(group.items, vatAmount)",
+                    "label": "Σ VAT stawki",
+                    "fmt": "money"
+                  }
+                ],
+                "align": "right",
+                "width": 1.1
+              },
+              {
+                "id": "cdjd218zts",
+                "header": "Brutto",
+                "cell": [
+                  {
+                    "t": "expr",
+                    "src": "suma(group.items, gross)",
+                    "label": "Σ brutto stawki",
+                    "fmt": "money"
+                  }
+                ],
+                "align": "right",
+                "width": 1.2
+              }
+            ],
+            "repeatHeader": false,
+            "noSplitRow": true,
+            "minRows": 1,
+            "whenEmpty": "hide",
+            "rowLine": true,
+            "footer": {
+              "label": "Razem",
+              "cells": {
+                "1": [
+                  {
+                    "t": "fx",
+                    "id": "sumNet"
+                  }
+                ],
+                "2": [
+                  {
+                    "t": "fx",
+                    "id": "sumVat"
+                  }
+                ],
+                "3": [
+                  {
+                    "t": "fx",
+                    "id": "sumGross"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "bdjd21c05h",
+            "type": "columns",
+            "name": "Do zapłaty",
+            "widths": [
+              1,
+              1.6
+            ],
+            "columns": [
+              [
+                {
+                  "id": "bdjd21alx7",
+                  "type": "text",
+                  "variant": "strong",
+                  "content": [
+                    {
+                      "t": "text",
+                      "v": "Do zapłaty"
+                    }
+                  ],
+                  "style": {
+                    "marginTop": 14
+                  }
+                }
+              ],
+              [
+                {
+                  "id": "bdjd21bfof",
+                  "type": "text",
+                  "variant": "amount",
+                  "content": [
+                    {
+                      "t": "fx",
+                      "id": "toPay"
+                    }
+                  ],
+                  "style": {
+                    "align": "right"
+                  }
+                }
+              ]
+            ],
+            "style": {
+              "marginTop": 10
+            }
+          }
+        ]
+      ],
+      "keepTogether": true,
+      "style": {
+        "marginTop": 18,
+        "gap": 28
+      }
+    },
+    {
+      "id": "bdjd21gtgr",
+      "type": "section",
+      "name": "Podzielona płatność",
+      "children": [
+        {
+          "id": "bdjd21ei8z",
+          "type": "text",
+          "variant": "strong",
+          "content": [
+            {
+              "t": "text",
+              "v": "Mechanizm podzielonej płatności"
+            }
+          ]
+        },
+        {
+          "id": "bdjd21fp3d",
+          "type": "text",
+          "variant": "body",
+          "content": [
+            {
+              "t": "text",
+              "v": "Zapłać w komunikacie przelewu z kwotą VAT "
+            },
+            {
+              "t": "fx",
+              "id": "sumVat"
+            },
+            {
+              "t": "text",
+              "v": " zł."
+            }
+          ]
+        }
+      ],
+      "condition": {
+        "join": "and",
+        "rules": [
+          {
+            "left": "toPay",
+            "op": "gt",
+            "right": "15000"
+          }
+        ],
+        "otherwise": "hide"
+      },
+      "style": {
+        "border": "box",
+        "padding": 12,
+        "marginTop": 16
+      },
+      "keepTogether": true
+    },
+    {
+      "id": "bdjd21idd9",
+      "type": "section",
+      "name": "Numer KSeF i QR",
+      "children": [
+        {
+          "id": "bdjd21hkgt",
+          "type": "qr",
+          "name": "Kod QR",
+          "value": "invoice.ksef",
+          "label": [
+            {
+              "t": "text",
+              "v": "Numer KSeF"
+            }
+          ],
+          "caption": [
+            {
+              "t": "text",
+              "v": "Zeskanuj, aby sprawdzić fakturę w KSeF"
+            }
+          ]
+        }
+      ],
+      "condition": {
+        "join": "and",
+        "rules": [
+          {
+            "left": "invoice.ksef",
+            "op": "notEmpty",
+            "right": ""
+          }
+        ],
+        "otherwise": "hide"
+      },
+      "style": {
+        "marginTop": 16
+      },
+      "keepTogether": true
+    }
+  ]
+}

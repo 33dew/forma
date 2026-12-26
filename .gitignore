@@ -1,0 +1,16 @@
+node_modules
+dist
+*.tsbuildinfo
+*.pdf
+.DS_Store
+.env
+.env.*
+.vscode
+.idea
+.dev
+*.md
+!README.md
+CLAUDE.md
+AGENTS.md
+.claude
+.cursor
