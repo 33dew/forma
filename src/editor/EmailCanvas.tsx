@@ -26,7 +26,7 @@ export function issuesFor(issues: EmailIssue[], client: MailClient, dark: boolea
 }
 
 export function useLint(doc: FormaDocument) {
-  return useMemo(() => lintEmail(doc), [doc]);
+  return useMemo(() => (doc.target === 'email' ? lintEmail(doc) : []), [doc]);
 }
 
 function pinTarget(doc: FormaDocument, i: EmailIssue): string | undefined {

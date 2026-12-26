@@ -7,7 +7,8 @@
 **One template. PDF, email and web.**
 
 A block editor for documents with variables. Build an invoice once,<br>
-then render it as a paginated PDF or an email that holds up in Outlook, Gmail and Apple Mail.
+then render it as a paginated PDF, an email that holds up in Outlook, Gmail and Apple Mail,<br>
+or a responsive page with styles for desktop, tablet and mobile.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![React 18](https://img.shields.io/badge/React-18-149ECA?logo=react&logoColor=white)
@@ -19,6 +20,7 @@ then render it as a paginated PDF or an email that holds up in Outlook, Gmail an
 [Run it](#run-it) ·
 [PDF](#pdf) ·
 [Email](#email) ·
+[Web](#web) ·
 [Data and formulas](#data-and-formulas) ·
 [Render from the CLI](#render-from-the-cli) ·
 [How it works](#how-it-works)
@@ -31,11 +33,12 @@ then render it as a paginated PDF or an email that holds up in Outlook, Gmail an
 
 ## Features
 
-- **One document model, several outputs.** A template is a JSON tree of blocks. The same tree renders as an A4 page, a table-based email or, next, a responsive page.
+- **One document model, several outputs.** A template is a JSON tree of blocks. The same tree renders as an A4 page, a table-based email or a responsive page.
 - **Real pagination.** Tables split between pages with a repeated header, a carried-over subtotal and a minimum number of rows per page. Blocks can refuse to split, and the first page can have its own header.
 - **Emails that survive Outlook.** Table layout, a ghost table for Word, VML buttons with rounded corners, a preheader, dark mode rules and the 102 KB Gmail limit.
 - **A preview for each mail client.** Gmail web, Outlook desktop, Apple Mail and iOS Mail, in light and dark mode, side by side.
 - **A compatibility panel.** Numbered issues pinned to the blocks that cause them, each with a one-click fix.
+- **Three screens at once.** Desktop, tablet and mobile side by side. Smaller screens inherit the larger one, and you override only what differs.
 - **Fields you drag into text.** Variables are pills inside the text. Drop a field where the cursor is, or drop an array to get a table.
 - **Computed fields.** Per-row and global formulas with functions such as `suma()`, `grupuj()` and `zaokr()`, and formatting steps down to the amount in words.
 - **Conditions and loops.** Show a block only when the data says so, or show something else instead. See the result for every dataset at once.
@@ -51,8 +54,10 @@ The interface is in Polish, because the first templates are Polish invoices.
 | Two pages with a carried-over subtotal | A per-row formula, checked on every dataset |
 | ![The email editor with numbered compatibility issues](docs/screenshots/email-compat.jpg) | ![The email in Outlook, Apple Mail dark and iOS Mail dark side by side](docs/screenshots/email-split.jpg) |
 | Compatibility issues pinned to blocks | Outlook, Apple Mail and iOS Mail side by side |
+| ![A cafe page on desktop, tablet and mobile with the breakpoint table in the inspector](docs/screenshots/web-breakpoints.jpg) | ![The exported page with media queries at three widths](docs/screenshots/web-split.jpg) |
+| Overrides per screen, inherited values in grey | The exported HTML at 1280, 810 and 390 px |
 
-> Forma is at version 0.1. The PDF and email targets work end to end. The web target and a server-side render API are next.
+> Forma is at version 0.1. PDF, email and web work end to end. A server-side render API is next.
 
 ## Run it
 
@@ -63,7 +68,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The editor starts with a sample invoice and four datasets. Switch to **Email** in the top bar for the invoice email.
+Open http://localhost:5173. The editor starts with a sample invoice and four datasets. Switch to **Email** in the top bar for the invoice email, or to **Web** for a cafe page.
 
 ```bash
 npm test
@@ -102,6 +107,15 @@ The **Compatibility** tab lists what will go wrong and where:
 
 **Publish → Copy email HTML** puts the result on the clipboard, ready for your sending service.
 
+## Web
+
+- Three frames, 1280, 810 and 390 px wide, edited side by side. Click a frame to make it active.
+- Desktop is the base style. A change made on tablet or mobile is stored as an override for that screen only, and mobile inherits tablet.
+- The **Style** tab shows a Desktop / Tablet / Mobile table for size, line height, weight, alignment, max width, margins, spacing and visibility. Inherited values are grey, overrides are blue, and **Restore base** drops the overrides of one screen.
+- A section can repeat for every item of an array as a grid of cards, with its own number of columns and card direction on each screen.
+- The navigation hides its links behind **Menu** on phones.
+- **Publish → Download page HTML** writes one file with real media queries. **Preview** and **Split** load that exact file in frames, so what you check is what you ship.
+
 ## Data and formulas
 
 Each template has a schema and any number of datasets. Edit a dataset as JSON, and new fields join the schema.
@@ -139,9 +153,10 @@ src/core      document model and engine, no React
   tree.ts       block tree operations
   email.ts      email compiler
   emailLint.ts  compatibility checks and size report
-src/render    React renderer: blocks and PDF pagination
+  web.ts        breakpoints, style inheritance and media queries
+src/render    React renderer: blocks, PDF pagination and the web page
 src/editor    the editor: store, canvas, panels, palette, formula editor, email preview
-src/data      sample invoice and invoice email with four datasets
+src/data      sample invoice, invoice email and cafe page
 ```
 
 The renderer does not know about the editor. The editor adds selection and inline editing through a small `Decorations` interface, so the same code draws the canvas, the preview and the print.

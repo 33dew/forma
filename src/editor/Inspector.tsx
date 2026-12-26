@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Block, BlockStyle, ButtonBlock, ColumnsBlock, ImageBlock, CondOp, Condition, Inline, LogoBlock, QrBlock, SpacerBlock, TableBlock, TableColumn, TextBlock } from '../core/types';
+import type { Block, BlockStyle, ButtonBlock, ColumnsBlock, ImageBlock, NavBlock, CondOp, Condition, Inline, LogoBlock, QrBlock, SpacerBlock, TableBlock, TableColumn, TextBlock } from '../core/types';
 import { TYPE_ICON, TYPE_LABEL, blockLabel, locate } from '../core/tree';
 import { createCtx, evalCondition, evalSource, flattenSchema, resolveFx, tryEval, walk, type Ctx } from '../core/resolve';
 import { formatByType } from '../core/format';
@@ -10,6 +10,8 @@ import { VARIANTS } from './Deco';
 import { FieldSelect, MiniInline, fieldOptions } from './MiniInline';
 import { setUi, startEditing, update, updateBlock, useStore, type InspectorTab } from './store';
 import { CompatPanel, MailInspector } from './Compat';
+import { WebStyleTable } from './WebStyle';
+import { effStyle, setStyle } from '../core/web';
 
 const TABS: { id: InspectorTab; label: string }[] = [
   { id: 'content', label: 'Treść' },
@@ -179,12 +181,44 @@ function ContentTab({ block, ctx }: { block: Block; ctx: Ctx }) {
             <span>albo adres</span>
             <input className="fd w" placeholder="https://" value={isField ? '' : block.href} onChange={(e) => updateBlock<ButtonBlock>(block.id, (b) => void (b.href = e.target.value), `href:${block.id}`)} />
           </div>
+          <div className="rw">
+            <span>Wygląd</span>
+            <Seg
+              value={block.variant ?? 'solid'}
+              options={[
+                { id: 'solid', label: 'Pełny' },
+                { id: 'outline', label: 'Obrys' },
+              ]}
+              onChange={(v) => updateBlock<ButtonBlock>(block.id, (b) => void (b.variant = v))}
+            />
+          </div>
           <Toggle label="Na całą szerokość" on={!!block.full} onChange={(v) => updateBlock<ButtonBlock>(block.id, (b) => void (b.full = v))} />
           <Toggle label="Wersja VML dla Outlooka" on={!!block.vml} onChange={(v) => updateBlock<ButtonBlock>(block.id, (b) => void (b.vml = v))} />
           <p className="hint">VML rysuje zaokrąglony przycisk w Outlooku na Windows. Pozostałe klienty używają zwykłego HTML.</p>
         </div>
       );
     }
+    case 'nav':
+      return (
+        <div className="sec">
+          <div className="sh">Nazwa</div>
+          <MiniInline content={block.title} ctx={ctx} options={opts} onChange={(c) => updateBlock<NavBlock>(block.id, (b) => void (b.title = c), `nav:${block.id}`)} />
+          <div className="sh">Linki</div>
+          {block.links.map((l, i) => (
+            <div className="rw" key={i}>
+              <input className="fd w" value={l} onChange={(e) => updateBlock<NavBlock>(block.id, (b) => void (b.links[i] = e.target.value), `navl:${block.id}:${i}`)} aria-label={`Link ${i + 1}`} />
+              <button className="ib" title="Usuń link" onClick={() => updateBlock<NavBlock>(block.id, (b) => void b.links.splice(i, 1))}>
+                <Icon n="x" s />
+              </button>
+            </div>
+          ))}
+          <button className="bt link" onClick={() => updateBlock<NavBlock>(block.id, (b) => void b.links.push('Nowy link'))}>
+            <Icon n="plus" />
+            Dodaj link
+          </button>
+          <p className="hint">Na telefonie linki chowają się pod przyciskiem „Menu”.</p>
+        </div>
+      );
     case 'image':
       return (
         <div className="sec">
@@ -444,12 +478,15 @@ function ColumnsContent({ block }: { block: ColumnsBlock }) {
 
 function StyleTab({ block }: { block: Block }) {
   const email = useStore((s) => s.doc.target === 'email');
+  const web = useStore((s) => s.doc.target === 'web');
+  const bp = useStore((s) => (s.doc.target === 'web' ? s.ui.bp : 'desktop'));
   const brand = useStore((s) => s.doc.brand);
-  const s = block.style ?? {};
-  const setS = (patch: Partial<BlockStyle>, key: string) => updateBlock(block.id, (b) => void (b.style = { ...b.style, ...patch }), `st:${block.id}:${key}`);
+  const s = effStyle(block.style, bp);
+  const setS = (patch: Partial<BlockStyle>, key: string) => updateBlock(block.id, (b) => setStyle(b, bp, patch), `st:${block.id}:${bp}:${key}`);
   const boxy = block.type === 'section' || block.type === 'columns';
   return (
     <>
+      {web && <WebStyleTable block={block} />}
       {(block.type === 'button' || block.type === 'image') && (
         <div className="sec">
           <div className="sh">{block.type === 'button' ? 'Przycisk' : 'Obraz'}</div>
@@ -512,6 +549,7 @@ function StyleTab({ block }: { block: Block }) {
           </div>
         </div>
       )}
+      {!web && (
       <div className="sec">
         <div className="sh">Odstępy</div>
         <div className="rw">
@@ -529,6 +567,7 @@ function StyleTab({ block }: { block: Block }) {
           </div>
         )}
       </div>
+      )}
       {boxy && (
         <div className="sec">
           <div className="sh">Ramka i tło</div>
@@ -584,7 +623,7 @@ function StyleTab({ block }: { block: Block }) {
           {block.limit ? <p className="hint">Reszta zamieni się w wiersz „i jeszcze N pozycji”. 0 wyłącza limit.</p> : null}
         </div>
       )}
-      {!email && (
+      {!email && !web && (
       <div className="sec">
         <div className="sh">Podział na strony</div>
         {block.type === 'table' ? (
@@ -623,7 +662,75 @@ function usedNodes(block: Block): Inline[] {
   });
 }
 
+function RepeatData({ block, ctx }: { block: Extract<Block, { type: 'section' }>; ctx: Ctx }) {
+  const doc = useStore((s) => s.doc);
+  const arrays = flattenSchema(doc.schema).filter((f) => f.isArray);
+  const rep = block.repeat;
+  const n = rep ? evalSource(ctx, rep.source).length : 0;
+  const itemFields = rep ? flattenSchema(doc.schema).filter((f) => f.arrayPath === rep.source) : [];
+  return (
+    <div className="sec">
+      <div className="sh">Powtarzaj dla</div>
+      <div className="loopsrc">
+        <Icon n="loop" />
+        <select
+          value={rep?.source ?? ''}
+          onChange={(e) => {
+            const v = e.target.value;
+            updateBlock(block.id, (b) => {
+              if (b.type !== 'section') return;
+              if (!v) delete b.repeat;
+              else b.repeat = { source: v, itemName: b.repeat?.itemName ?? 'item' };
+            });
+          }}
+        >
+          <option value="">Nie powtarzaj</option>
+          {arrays.map((a) => (
+            <option key={a.path} value={a.path}>
+              {a.path}[]
+            </option>
+          ))}
+        </select>
+        {rep && (
+          <span>
+            {n} {n === 1 ? 'karta' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'karty' : 'kart'}
+          </span>
+        )}
+      </div>
+      {rep && (
+        <div className="rw">
+          <span>Nazwa elementu</span>
+          <input
+            className="fd w mono"
+            value={rep.itemName}
+            onChange={(e) => updateBlock(block.id, (b) => void (b.type === 'section' && b.repeat && (b.repeat.itemName = e.target.value.replace(/[^\p{L}\p{N}_]/gu, '') || 'item')), `rin:${block.id}`)}
+          />
+        </div>
+      )}
+      <p className="hint">{rep ? 'Zawartość sekcji to szablon jednej karty. Liczbę kolumn na każdym ekranie ustawisz w zakładce Styl.' : 'Sekcja może powtórzyć swoją zawartość dla każdego elementu tablicy, np. jako karty produktów.'}</p>
+      {!rep && itemFields.length === 0 && (
+        <div className="rw">
+          <span>Tło z pola</span>
+          <input className="fd w mono" placeholder="np. product.color" value={block.bgFrom ?? ''} onChange={(e) => updateBlock(block.id, (b) => void (b.type === 'section' && (b.bgFrom = e.target.value || undefined)), `bgf:${block.id}`)} />
+        </div>
+      )}
+    </div>
+  );
+}
+
 function DataTab({ block, ctx }: { block: Block; ctx: Ctx }) {
+  if (block.type === 'section') {
+    return (
+      <>
+        <RepeatData block={block} ctx={ctx} />
+        <DataTabRest block={block} ctx={ctx} />
+      </>
+    );
+  }
+  return <DataTabRest block={block} ctx={ctx} />;
+}
+
+function DataTabRest({ block, ctx }: { block: Block; ctx: Ctx }) {
   const doc = useStore((s) => s.doc);
   if (block.type === 'table') {
     const arrays = flattenSchema(doc.schema).filter((f) => f.isArray);
@@ -944,15 +1051,19 @@ function EmptyInspector() {
       <h3>{doc.title}</h3>
       <div className="kv">
         <span>Typ</span>
-        <span>PDF, {doc.page.size}</span>
+        <span>{doc.target === 'web' ? 'Strona www, 3 ekrany' : doc.target === 'email' ? 'Email' : `PDF, ${doc.page.size}`}</span>
         <span>Bloki</span>
         <span>{blocks}</span>
         <span>Pola wyliczane</span>
         <span>{doc.computed.length}</span>
         <span>Zestawy danych</span>
         <span>{doc.datasets.length}</span>
-        <span>Do zapłaty</span>
-        <span>{doc.computed.some((c) => c.id === 'toPay') ? resolveFx(ctx, 'toPay') : '—'}</span>
+        {doc.computed.some((c) => c.id === 'toPay') && (
+          <>
+            <span>Do zapłaty</span>
+            <span>{resolveFx(ctx, 'toPay')}</span>
+          </>
+        )}
       </div>
       <p>Kliknij blok na płótnie albo w warstwach, żeby go edytować.</p>
       <div className="kv">

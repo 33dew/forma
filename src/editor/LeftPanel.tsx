@@ -116,9 +116,11 @@ function EmailLayers() {
   const doc = useStore((s) => s.doc);
   const settings = useStore((s) => s.ui.mailSettings && !s.selectedId);
   const ctx = useCtx();
-  const issues = useLint(doc);
+  const lint = useLint(doc);
+  const issues = doc.target === 'email' ? lint : [];
   return (
     <div className="tree">
+      {doc.target === 'email' && (
       <div className={`tr${settings ? ' sel' : ''}`} style={{ paddingLeft: 6 }} onClick={() => (select(null), setUi({ mailSettings: true, inspectorTab: 'content', right: true }))}>
         <span className="tw" style={{ visibility: 'hidden' }}>
           <Icon n="chev" s />
@@ -133,6 +135,7 @@ function EmailLayers() {
           )}
         </span>
       </div>
+      )}
       {doc.body.map((b) => (
         <LayerRow key={b.id} block={b} depth={0} ctx={ctx} region="body" issues={issues} />
       ))}
@@ -142,7 +145,7 @@ function EmailLayers() {
 
 function Layers() {
   const doc = useStore((s) => s.doc);
-  if (doc.target === 'email') return <EmailLayers />;
+  if (doc.target !== 'pdf') return <EmailLayers />;
   return <PdfLayers />;
 }
 

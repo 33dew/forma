@@ -149,9 +149,9 @@ export function App() {
     <div className="app" data-theme={ui.theme}>
       <Canvas />
       <TopBar />
-      {ui.left && (ui.mode === 'edit' || (ui.mode === 'split' && ui.target !== 'email')) && <LeftPanel />}
+      {ui.left && (ui.mode === 'edit' || (ui.mode === 'split' && ui.target === 'pdf')) && <LeftPanel />}
       {ui.right && ui.mode === 'edit' && <Inspector />}
-      {(ui.mode === 'edit' || (ui.mode === 'split' && ui.target !== 'email')) && <Breadcrumbs />}
+      {(ui.mode === 'edit' || (ui.mode === 'split' && ui.target === 'pdf')) && <Breadcrumbs />}
       <ZoomBar />
       {ui.palette && <Palette />}
       {ui.formula && <FormulaEditor />}

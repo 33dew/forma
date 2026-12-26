@@ -2265,3 +2265,179 @@ textarea.fd {
 .app button.tb {
   background: var(--accbg);
 }
+.stage.web-stage {
+  padding: 122px 40px 120px;
+  padding-left: 310px;
+  padding-right: 330px;
+}
+.stage.web-stage.noleft {
+  padding-left: 50px;
+}
+.stage.web-stage.noright {
+  padding-right: 50px;
+}
+.wframes,
+.wsplit {
+  display: flex;
+  gap: 48px;
+  align-items: flex-start;
+}
+.wsplit {
+  gap: 24px;
+  justify-content: center;
+  padding: 70px 24px 60px;
+  min-width: max-content;
+}
+.wsplit.single {
+  padding-top: 122px;
+}
+.wcol {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+}
+.wlabel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 500 15px/22px Inter, sans-serif;
+  color: var(--mut);
+  margin-bottom: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  gap: 16px;
+}
+.wframes .wlabel {
+  font-size: 26px;
+  line-height: 34px;
+  margin-bottom: 18px;
+}
+.wlabel span {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.wframes .wlabel svg {
+  width: 26px;
+  height: 26px;
+}
+.wlabel .ov {
+  color: var(--sub);
+}
+.wlabel.on,
+.wlabel.on .ov {
+  color: var(--acc);
+}
+.wframe {
+  position: relative;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(20, 24, 33, 0.08), 0 6px 28px rgba(20, 24, 33, 0.1);
+  overflow: hidden;
+}
+.wframe:not(.on):not(.preview) {
+  cursor: pointer;
+}
+.wframe:not(.on):not(.preview):hover {
+  box-shadow: 0 0 0 4px rgba(29, 91, 216, 0.35);
+}
+.wframe.on {
+  box-shadow: 0 0 0 5px var(--acc), 0 6px 28px rgba(20, 24, 33, 0.12);
+}
+.wframe iframe {
+  display: block;
+  border: 0;
+}
+.bp-note {
+  font-size: 13px;
+  color: var(--mut);
+  padding: 0 10px 0 4px;
+  white-space: nowrap;
+}
+.wst table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.wst th {
+  font-weight: 500;
+  color: var(--sub);
+  text-align: right;
+  padding: 6px 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.wst th.gt {
+  text-align: left;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 13px;
+  width: 38%;
+  cursor: default;
+  padding-left: 0;
+}
+.wst th.act,
+.wst td.act {
+  background: var(--accbg);
+}
+.wst th.act {
+  color: var(--acc);
+}
+.wst td {
+  border-top: 1px solid var(--line);
+  padding: 0;
+  height: 32px;
+  font-size: 12.5px;
+}
+.wst td.rl {
+  color: var(--mut);
+}
+.app .wst td input,
+.app .wst td select,
+.app .wst td button {
+  width: 100%;
+  height: 31px;
+  border: 0;
+  background: transparent;
+  text-align: right;
+  text-align-last: right;
+  padding: 0 6px;
+  font: inherit;
+  color: var(--ink);
+  outline: none;
+  appearance: none;
+  border-radius: 0;
+  cursor: pointer;
+}
+.app .wst td input {
+  cursor: text;
+}
+.app .wst td input:focus {
+  box-shadow: inset 0 0 0 1.5px var(--acc);
+}
+.app .wst td.inh input,
+.app .wst td.inh select,
+.app .wst td.inh button,
+.app .wst td.inh input::placeholder {
+  color: var(--sub);
+}
+.app .wst td input::placeholder {
+  color: var(--sub);
+}
+.app .wst td.ovr input,
+.app .wst td.ovr select,
+.app .wst td.ovr button {
+  color: var(--acc);
+  font-weight: 600;
+}
+.wst-foot .rw > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.odot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--acc);
+  display: inline-block;
+}

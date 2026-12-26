@@ -1,6 +1,7 @@
 import { createContext, useContext, useMemo, type CSSProperties, type ReactNode } from 'react';
 import qrcode from 'qrcode-generator';
-import type { Block, Brand, ButtonBlock, ColumnsBlock, ImageBlock, Inline, LogoBlock, QrBlock, SectionBlock, TableBlock, TextBlock } from '../core/types';
+import type { Block, Brand, ButtonBlock, ColumnsBlock, ImageBlock, Inline, LogoBlock, NavBlock, QrBlock, SectionBlock, TableBlock, TextBlock } from '../core/types';
+import { withBp, type Bp } from '../core/web';
 import { evalCondition, evalSource, labelForPath, resolveFx, resolveInline, resolveVar, tryEval, withItem, type Ctx } from '../core/resolve';
 import { formatByType, formatNumber, plural } from '../core/format';
 import { truthy } from '../core/expr';
@@ -14,6 +15,7 @@ export interface RenderOptions {
   mode: 'edit' | 'view';
   vals: boolean;
   deco?: Decorations;
+  bp?: Bp;
 }
 
 const RenderCtx = createContext<RenderOptions>({ mode: 'view', vals: true });
@@ -114,13 +116,20 @@ export function spacing(b: Block): CSSProperties {
     paddingBottom: s.marginBottom || undefined,
     textAlign: s.align,
     color: s.color,
+    maxWidth: s.maxWidth || undefined,
+    width: s.width && b.type !== 'image' ? s.width : undefined,
+    flex: s.width && b.type !== 'image' ? 'none' : undefined,
+    ['--fs' as string]: s.fontSize ? `${s.fontSize}px` : undefined,
+    ['--lh' as string]: s.lineHeight ? `${s.lineHeight}px` : undefined,
+    ['--fw' as string]: s.fontWeight || undefined,
   };
 }
 
-export function BlockView({ block, ctx }: { block: Block; ctx: Ctx }) {
+export function BlockView({ block: raw, ctx }: { block: Block; ctx: Ctx }) {
   const opts = useRender();
-  const visible = evalCondition(ctx, block.condition);
-  if (!visible && opts.mode === 'view') {
+  const block = withBp(raw, opts.bp);
+  const visible = evalCondition(ctx, block.condition) && !block.style?.hidden;
+  if (!visible && (opts.mode === 'view' || (opts.bp && !opts.deco))) {
     if (block.condition?.otherwise === 'alt' && block.condition.alt?.length) return <BlockList blocks={block.condition.alt} ctx={ctx} />;
     return null;
   }
@@ -134,7 +143,7 @@ export function BlockView({ block, ctx }: { block: Block; ctx: Ctx }) {
     );
   }
   return (
-    <div className={`bk bk-${block.type}`} style={spacing(block)}>
+    <div className={`bk bk-${block.type}`} style={spacing(block)} data-bid={opts.bp ? block.id : undefined}>
       {inner}
     </div>
   );
@@ -181,16 +190,36 @@ function BlockInner({ block, ctx }: { block: Block; ctx: Ctx }) {
       return <ButtonView block={block} ctx={ctx} />;
     case 'image':
       return <ImageView block={block} />;
+    case 'nav':
+      return <NavView block={block} ctx={ctx} />;
   }
+}
+
+function NavView({ block, ctx }: { block: NavBlock; ctx: Ctx }) {
+  const s = block.style ?? {};
+  return (
+    <div className="nav" style={{ padding: s.padX !== undefined ? `0 ${s.padX}px` : undefined, background: s.background, minHeight: s.height || undefined }}>
+      <span className="nav-title">
+        <InlineView content={block.title} ctx={ctx} />
+      </span>
+      <span className="nav-links">
+        {block.links.map((l, i) => (
+          <span key={i}>{l}</span>
+        ))}
+      </span>
+      <span className="nav-menu">Menu</span>
+    </div>
+  );
 }
 
 function ButtonView({ block, ctx }: { block: ButtonBlock; ctx: Ctx }) {
   const s = block.style ?? {};
+  const outline = block.variant === 'outline';
   return (
     <div className="btn-row" style={{ textAlign: s.align ?? 'left' }}>
       <span
-        className={`btn${block.full ? ' full' : ''}${block.vml ? ' vml' : ''}`}
-        style={{ background: s.background ?? 'var(--b-accent)', color: s.color ?? '#fff', borderRadius: s.radius ?? 0 }}
+        className={`btn${block.full || s.fullWidth ? ' full' : ''}${block.vml ? ' vml' : ''}${outline ? ' outline' : ''}`}
+        style={{ background: outline ? 'transparent' : s.background ?? 'var(--b-accent)', color: s.color ?? (outline ? 'inherit' : '#fff'), borderRadius: s.radius ?? 0 }}
       >
         <InlineView content={block.label} ctx={ctx} />
       </span>
@@ -203,7 +232,7 @@ function ImageView({ block }: { block: ImageBlock }) {
   return (
     <div style={{ textAlign: s.align ?? 'left' }}>
       {block.src ? (
-        <img className="img" src={block.src} alt={block.alt} style={{ width: block.width, maxWidth: '100%', borderRadius: s.radius }} />
+        <img className="img" src={block.src} alt={block.alt} style={{ width: s.width || block.width, maxWidth: '100%', borderRadius: s.radius, margin: s.align === 'center' ? '0 auto' : s.align === 'right' ? '0 0 0 auto' : undefined }} />
       ) : (
         <div className="img-ph" style={{ width: block.width, maxWidth: '100%' }}>
           Obraz
@@ -213,14 +242,54 @@ function ImageView({ block }: { block: ImageBlock }) {
   );
 }
 
+function sectStyle(s: NonNullable<Block['style']>, bg: string | undefined): CSSProperties {
+  return {
+    padding: s.padding,
+    paddingLeft: s.padX ?? undefined,
+    paddingRight: s.padX ?? undefined,
+    backgroundColor: bg,
+    backgroundImage: s.backgroundImage ? `url("${s.backgroundImage}")` : undefined,
+    borderRadius: s.radius,
+    flexDirection: s.direction,
+    alignItems: s.direction === 'row' ? 'flex-start' : undefined,
+    gap: s.gap,
+    minHeight: s.height || undefined,
+  };
+}
+
+function RepeatView({ block, ctx }: { block: SectionBlock; ctx: Ctx }) {
+  const opts = useRender();
+  const rep = block.repeat!;
+  const s = block.style ?? {};
+  const items = evalSource(ctx, rep.source);
+  if (!items.length) {
+    if (opts.mode === 'view') return null;
+    return <div className="ghost-empty">Brak elementów w „{rep.source}”. Karty będą ukryte.</div>;
+  }
+  const plain = { ...opts, deco: undefined };
+  return (
+    <div className="grid" style={{ gridTemplateColumns: `repeat(${s.cols ?? 3}, minmax(0, 1fr))`, gap: s.gap ?? 20, padding: s.padding, paddingLeft: s.padX ?? undefined, paddingRight: s.padX ?? undefined, backgroundColor: s.background }}>
+      {items.map((it, i) => {
+        const ic = withItem(ctx, rep, it, i);
+        const cell = (
+          <div className="sect card" key={i} style={{ flexDirection: s.direction, gap: s.direction === 'row' ? 14 : undefined }}>
+            <BlockList blocks={block.children} ctx={ic} />
+          </div>
+        );
+        return i === 0 || !opts.deco ? cell : <RenderProvider key={i} value={plain}>{cell}</RenderProvider>;
+      })}
+    </div>
+  );
+}
+
 function SectionView({ block, ctx }: { block: SectionBlock; ctx: Ctx }) {
   const s = block.style ?? {};
   const { mode } = useRender();
+  if (block.repeat) return <RepeatView block={block} ctx={ctx} />;
+  const dyn = block.bgFrom ? tryEval(block.bgFrom, ctx.scope) : null;
+  const bg = dyn?.ok && typeof dyn.value === 'string' && dyn.value ? dyn.value : s.background;
   return (
-    <div
-      className={`sect bd-${s.border ?? 'none'}${s.backgroundImage ? ' has-bgi' : ''}`}
-      style={{ padding: s.padding, backgroundColor: s.background, backgroundImage: s.backgroundImage ? `url("${s.backgroundImage}")` : undefined, borderRadius: s.radius }}
-    >
+    <div className={`sect bd-${s.border ?? 'none'}${s.backgroundImage ? ' has-bgi' : ''}`} style={sectStyle(s, bg)}>
       {block.children.length ? <BlockList blocks={block.children} ctx={ctx} /> : mode === 'edit' ? <div className="emptyzone">Pusta sekcja. Wstaw blok przez „/” albo przeciągnij pole z panelu Dane.</div> : null}
     </div>
   );
@@ -232,7 +301,7 @@ function ColumnsView({ block, ctx }: { block: ColumnsBlock; ctx: Ctx }) {
   return (
     <div
       className={`cols bd-${s.border ?? 'none'}`}
-      style={{ gridTemplateColumns: block.widths.map((w) => `minmax(0, ${w}fr)`).join(' '), columnGap: s.gap ?? 24, padding: s.padding, background: s.background }}
+      style={{ gridTemplateColumns: s.stack ? 'minmax(0, 1fr)' : block.widths.map((w) => `minmax(0, ${w}fr)`).join(' '), columnGap: s.gap ?? 24, rowGap: s.stack ? s.gap ?? 24 : undefined, padding: s.padding, paddingLeft: s.padX ?? undefined, paddingRight: s.padX ?? undefined, background: s.background }}
     >
       {block.columns.map((col, i) => (
         <div className="col" key={i}>

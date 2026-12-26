@@ -2,6 +2,7 @@ import type { FormaDocument } from '../core/types';
 import { getState, replaceDoc, setUi, toast } from './store';
 import { compileEmail } from '../core/email';
 import { createCtx } from '../core/resolve';
+import { exportWebHtml } from '../render/Web';
 
 function download(name: string, content: string, type: string) {
   const blob = new Blob([content], { type });
@@ -24,10 +25,9 @@ export function fileSafe(s: string) {
 }
 
 export function printPdf() {
-  if (getState().doc.target !== 'pdf') {
-    downloadEmailHtml();
-    return;
-  }
+  const target = getState().doc.target;
+  if (target === 'email') return downloadEmailHtml();
+  if (target === 'web') return downloadWebHtml();
   setUi({ printing: true });
 }
 
@@ -92,5 +92,26 @@ export async function copyEmailHtml() {
     toast('Skopiowano HTML maila do schowka');
   } catch {
     toast('Przeglądarka zablokowała schowek, użyj „Pobierz HTML”');
+  }
+}
+
+function webHtml() {
+  const s = getState();
+  const ds = s.doc.datasets.find((d) => d.id === s.ui.datasetId) ?? s.doc.datasets[0];
+  return exportWebHtml(s.doc, createCtx(s.doc, ds?.data ?? {}));
+}
+
+export function downloadWebHtml() {
+  const html = webHtml();
+  download(`${fileSafe(getState().doc.title) || 'strona'}.html`, html, 'text/html');
+  toast(`Pobrano stronę, ${Math.round(new TextEncoder().encode(html).length / 1024)} KB`);
+}
+
+export async function copyWebHtml() {
+  try {
+    await navigator.clipboard.writeText(webHtml());
+    toast('Skopiowano HTML strony do schowka');
+  } catch {
+    toast('Przeglądarka zablokowała schowek, użyj „Pobierz stronę HTML”');
   }
 }

@@ -2,6 +2,8 @@ import { useSyncExternalStore } from 'react';
 import type { Block, FormaDocument, Target } from '../core/types';
 import { invoiceTemplate } from '../data/invoice';
 import { emailInvoiceTemplate } from '../data/emailInvoice';
+import { webCafeTemplate } from '../data/webCafe';
+import type { Bp } from '../core/web';
 import { cloneBlock } from '../core/build';
 import { locate, moveBlock, placeBlock, removeBlock, type DropPos } from '../core/tree';
 
@@ -37,6 +39,7 @@ export interface UiState {
   client: MailClient;
   mailDark: boolean;
   mailSettings: boolean;
+  bp: Bp;
 }
 
 export interface State {
@@ -53,7 +56,7 @@ const UI_STORAGE = 'forma.ui.v1';
 const storageKey = (t: Target) => (t === 'pdf' ? 'forma.doc.v1' : `forma.doc.${t}.v1`);
 
 export function templateFor(t: Target): FormaDocument {
-  return t === 'email' ? emailInvoiceTemplate() : invoiceTemplate();
+  return t === 'email' ? emailInvoiceTemplate() : t === 'web' ? webCafeTemplate() : invoiceTemplate();
 }
 
 function loadDoc(t: Target): FormaDocument {
@@ -71,7 +74,7 @@ function loadDoc(t: Target): FormaDocument {
 function savedTarget(): Target {
   try {
     const t = JSON.parse(localStorage.getItem(UI_STORAGE) ?? '{}').target;
-    return t === 'email' ? 'email' : 'pdf';
+    return t === 'email' || t === 'web' ? t : 'pdf';
   } catch {
     return 'pdf';
   }
@@ -106,6 +109,7 @@ function loadUi(doc: FormaDocument): UiState {
     client: saved.client ?? 'outlook',
     mailDark: saved.mailDark ?? false,
     mailSettings: false,
+    bp: saved.bp ?? 'desktop',
   };
 }
 
@@ -160,10 +164,6 @@ function scheduleSave() {
 
 export function switchTarget(t: Target) {
   if (t === state.doc.target) return;
-  if (t === 'web') {
-    toast('Renderer www w kolejnym etapie');
-    return;
-  }
   saveNow();
   const doc = loadDoc(t);
   const ds = doc.datasets.some((d) => d.id === state.ui.datasetId) ? state.ui.datasetId : doc.datasets[0]?.id ?? '';
@@ -174,8 +174,8 @@ export function switchTarget(t: Target) {
 
 function persistUi() {
   try {
-    const { vals, theme, datasetId, zoom, leftTab, left, right, target, client, mailDark } = state.ui;
-    localStorage.setItem(UI_STORAGE, JSON.stringify({ vals, theme, datasetId, zoom, leftTab, left, right, target, client, mailDark }));
+    const { vals, theme, datasetId, zoom, leftTab, left, right, target, client, mailDark, bp } = state.ui;
+    localStorage.setItem(UI_STORAGE, JSON.stringify({ vals, theme, datasetId, zoom, leftTab, left, right, target, client, mailDark, bp }));
   } catch {
   }
 }

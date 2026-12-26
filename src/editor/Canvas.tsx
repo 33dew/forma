@@ -7,6 +7,7 @@ import { locate, placeBlock, setInlineLabeler } from '../core/tree';
 import { inlineLabel } from '../render/Blocks';
 import { Icon } from './Icon';
 import { ClientBar, EditMail, EmailCanvas } from './EmailCanvas';
+import { BpBar, WebFrames, WebPreview, webFit } from './WebCanvas';
 import { editorDecorations } from './Deco';
 import { DRAG_MIME, dragState, dropIndexFromPoint, insertAt, type DragPayload } from './inline';
 import { tableFromArray } from './catalog';
@@ -156,8 +157,10 @@ export function Canvas() {
 
   const email = doc.target === 'email';
   if (email && ui.mode !== 'edit') return <EmailCanvas />;
+  const web = doc.target === 'web';
+  if (web && ui.mode !== 'edit') return <WebPreview />;
 
-  const stageClass = `stage${email ? ' mail-stage' : ''}${ui.mode === 'preview' ? ' preview' : ''}${!ui.left || ui.mode === 'preview' ? ' noleft' : ''}${!ui.right || ui.mode !== 'edit' ? ' noright' : ''}${ui.mode === 'split' ? ' split' : ''}`;
+  const stageClass = `stage${email ? ' mail-stage' : ''}${web ? ' web-stage' : ''}${ui.mode === 'preview' ? ' preview' : ''}${!ui.left || ui.mode === 'preview' ? ' noleft' : ''}${!ui.right || ui.mode !== 'edit' ? ' noright' : ''}${ui.mode === 'split' ? ' split' : ''}`;
   const pageW = doc.page.size === 'A4' ? 794 : 816;
   const editZoom = ui.mode === 'split' ? Math.min(ui.zoom, Math.max(0.3, (vw / 2 - (ui.left ? 300 : 70) - 40) / pageW)) : ui.zoom;
   const previewZoom = Math.min(ui.zoom, Math.max(0.3, (vw / 2 - 80) / pageW));
@@ -169,7 +172,7 @@ export function Canvas() {
       className={`canvas${ui.mode === 'split' ? ' split' : ''}`}
       tabIndex={-1}
       onMouseDown={(e) => {
-        if ((e.target as HTMLElement).closest('.page, .mail, .client-bar')) return;
+        if ((e.target as HTMLElement).closest('.page, .mail, .client-bar, .wframe, .wlabel')) return;
         if (getState().ui.editingId) startEditing(null);
         select(null);
         if (getState().ui.mailSettings) setUi({ mailSettings: false });
@@ -197,8 +200,10 @@ export function Canvas() {
       }}
     >
       <div className={stageClass}>
-        <div className="zoomer" style={{ zoom: editZoom } as React.CSSProperties}>
-          {email ? (
+        <div className="zoomer" style={{ zoom: web ? Math.min(ui.zoom, webFit(vw, ui.left, ui.right)) : editZoom } as React.CSSProperties}>
+          {web ? (
+            <WebFrames doc={doc} ctx={ctx} />
+          ) : email ? (
             <EditMail doc={doc} ctx={ctx} />
           ) : (
           <PdfDocument
@@ -234,7 +239,12 @@ export function Canvas() {
           <ClientBar />
         </div>
       )}
-      {!email && paginate && ui.mode !== 'split' && (
+      {web && (
+        <div className="bot-c top">
+          <BpBar />
+        </div>
+      )}
+      {!email && !web && paginate && ui.mode !== 'split' && (
         <div className="bot-c">
           <span className="pagechip">
             <Icon n="brk" />

@@ -111,7 +111,7 @@ export function blockLabel(b: Block): string {
       return s ? (s.length > 28 ? `${s.slice(0, 28)}…` : s) : 'Tekst';
     }
     case 'section':
-      return 'Sekcja';
+      return b.repeat ? 'Karty z danych' : 'Sekcja';
     case 'columns':
       return 'Kolumny';
     case 'table':
@@ -128,6 +128,8 @@ export function blockLabel(b: Block): string {
       return 'Przycisk';
     case 'image':
       return 'Obraz';
+    case 'nav':
+      return 'Nawigacja';
   }
 }
 
@@ -142,6 +144,7 @@ export const TYPE_LABEL: Record<Block['type'], string> = {
   spacer: 'Odstęp',
   button: 'Przycisk',
   image: 'Obraz',
+  nav: 'Nawigacja',
 };
 
 export const TYPE_ICON: Record<Block['type'], string> = {
@@ -155,4 +158,5 @@ export const TYPE_ICON: Record<Block['type'], string> = {
   spacer: 'spacer',
   button: 'button',
   image: 'img',
+  nav: 'alig',
 };

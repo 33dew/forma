@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from './Icon';
-import { copyEmailHtml, downloadEmailHtml, exportHtml, exportJson, importJson, printPdf } from './actions';
+import { copyEmailHtml, copyWebHtml, downloadEmailHtml, downloadWebHtml, exportHtml, exportJson, importJson, printPdf } from './actions';
 import { locate, blockLabel } from '../core/tree';
 import { replaceDoc, redo, select, setUi, switchTarget, templateFor, toast, undo, update, useStore, type Mode } from './store';
 
@@ -76,7 +76,7 @@ export function TopBar() {
                 }}
               >
                 <Icon n="reset" />
-                {doc.target === 'email' ? 'Przywróć przykładowy mail' : 'Przywróć przykładową fakturę'}
+                {doc.target === 'email' ? 'Przywróć przykładowy mail' : doc.target === 'web' ? 'Przywróć przykładową stronę' : 'Przywróć przykładową fakturę'}
               </button>
             </>
           )}
@@ -86,7 +86,7 @@ export function TopBar() {
 
       <div className="top-c isl bar">
         <div className="seg">
-          <button className="" disabled title="Renderer www w kolejnym etapie">
+          <button className={doc.target === 'web' ? 'sel' : ''} onClick={() => switchTarget('web')}>
             <Icon n="globe" s />
             Web
           </button>
@@ -175,7 +175,19 @@ export function TopBar() {
         >
           {(close) => (
             <>
-              {doc.target === 'email' ? (
+              {doc.target === 'web' ? (
+                <>
+                  <button className="mi" onClick={() => (close(), downloadWebHtml())}>
+                    <Icon n="download" />
+                    Pobierz stronę HTML
+                    <span className="sp">⌘P</span>
+                  </button>
+                  <button className="mi" onClick={() => (close(), copyWebHtml())}>
+                    <Icon n="text" />
+                    Kopiuj HTML strony
+                  </button>
+                </>
+              ) : doc.target === 'email' ? (
                 <>
                   <button className="mi" onClick={() => (close(), copyEmailHtml())}>
                     <Icon n="text" />
@@ -230,14 +242,18 @@ export function Breadcrumbs() {
   return (
     <div className="bot-l isl bar" style={{ paddingRight: 10 }}>
       <button className="bt" onClick={() => select(null)}>
-        {doc.target === 'email' ? 'Mail' : 'Dokument'}
+        {doc.target === 'email' ? 'Mail' : doc.target === 'web' ? 'Strona' : 'Dokument'}
       </button>
       {l && (
         <>
-          <Icon n="right" s />
-          <span className="bt" style={{ color: 'var(--mut)' }}>
-            {region}
-          </span>
+          {doc.target === 'pdf' && (
+            <>
+              <Icon n="right" s />
+              <span className="bt" style={{ color: 'var(--mut)' }}>
+                {region}
+              </span>
+            </>
+          )}
           {l.ancestors.map((a) => (
             <span key={a.id} style={{ display: 'contents' }}>
               <Icon n="right" s />

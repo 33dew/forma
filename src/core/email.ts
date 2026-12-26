@@ -123,10 +123,12 @@ function block(bd: Build, b: Block, ctx: Ctx): string {
       return `<div class="logo${darkClass(bd, b)}" style="${style({ ...pad(b), 'font-family': bd.font, 'font-size': '20px', 'line-height': '26px', 'font-weight': 700, color: s.color ?? brand.primary, 'text-align': s.align })}">${title}</div>`;
     }
     case 'section': {
-      const bg = s.background;
+      const dyn = b.bgFrom ? tryEval(b.bgFrom, ctx.scope) : null;
+      const bg = dyn?.ok && typeof dyn.value === 'string' && dyn.value ? dyn.value : s.background;
       const img = s.backgroundImage;
       const border = s.border === 'box' ? `1px solid ${brand.line}` : s.border === 'hatch' ? `1px dashed #C46A14` : undefined;
-      const inner = blocks(bd, b.children, ctx);
+      const rep = b.repeat;
+      const inner = rep ? evalSource(ctx, rep.source).map((it, i) => `<div style="padding-bottom:16px">${blocks(bd, b.children, withItem(ctx, rep, it, i))}</div>`).join('') : blocks(bd, b.children, ctx);
       if (!inner) return '';
       return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="${style({ 'border-collapse': 'separate' })}"><tr><td style="${style(pad(b))}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"${bg ? ` bgcolor="${bg}"` : ''}${img ? ` background="${esc(img)}"` : ''} class="${bg ? 'sect' : ''}" style="${style({
         'background-color': bg,
@@ -191,6 +193,8 @@ function block(bd: Build, b: Block, ctx: Ctx): string {
       return `<div style="height:${b.height}px;line-height:${b.height}px;font-size:1px">&nbsp;</div>`;
     case 'qr':
       return '';
+    case 'nav':
+      return `<div class="logo" style="${style({ ...pad(b), 'font-family': bd.font, 'font-size': '18px', 'line-height': '24px', 'font-weight': 700, color: s.color ?? brand.primary })}">${inlineHtml(ctx, b.title)}</div>`;
   }
 }
 

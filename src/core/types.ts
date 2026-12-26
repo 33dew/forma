@@ -65,6 +65,19 @@ export interface BlockStyle {
   backgroundImage?: string;
   radius?: number;
   darkColor?: string;
+  fontSize?: number;
+  lineHeight?: number;
+  fontWeight?: number;
+  maxWidth?: number;
+  padX?: number;
+  hidden?: boolean;
+  direction?: 'row' | 'column';
+  cols?: number;
+  stack?: boolean;
+  width?: number;
+  height?: number;
+  fullWidth?: boolean;
+  bp?: Partial<Record<'tablet' | 'mobile', Omit<BlockStyle, 'bp'>>>;
 }
 
 interface BlockBase {
@@ -78,6 +91,8 @@ interface BlockBase {
 export interface SectionBlock extends BlockBase {
   type: 'section';
   children: Block[];
+  repeat?: { source: string; itemName: string };
+  bgFrom?: string;
 }
 
 export interface ColumnsBlock extends BlockBase {
@@ -146,6 +161,13 @@ export interface ButtonBlock extends BlockBase {
   href: string;
   vml?: boolean;
   full?: boolean;
+  variant?: 'solid' | 'outline';
+}
+
+export interface NavBlock extends BlockBase {
+  type: 'nav';
+  title: Inline[];
+  links: string[];
 }
 
 export interface ImageBlock extends BlockBase {
@@ -156,7 +178,7 @@ export interface ImageBlock extends BlockBase {
   href?: string;
 }
 
-export type Block = SectionBlock | ColumnsBlock | TextBlock | LogoBlock | TableBlock | QrBlock | DividerBlock | SpacerBlock | ButtonBlock | ImageBlock;
+export type Block = SectionBlock | ColumnsBlock | TextBlock | LogoBlock | TableBlock | QrBlock | DividerBlock | SpacerBlock | ButtonBlock | ImageBlock | NavBlock;
 export type BlockType = Block['type'];
 
 export interface Brand {

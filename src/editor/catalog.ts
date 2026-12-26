@@ -209,6 +209,37 @@ export const CATALOG: CatalogItem[] = [
     create: () => ({ id: uid(), type: 'image', name: 'Obraz', src: '', alt: '', width: 240, style: { marginTop: 12 } }),
   },
   {
+    id: 'nav',
+    group: 'Bloki',
+    label: 'Nawigacja',
+    icon: 'alig',
+    hint: 'Nazwa strony i linki. Na telefonie linki chowają się pod „Menu”.',
+    keywords: 'nawigacja menu nav header linki',
+    targets: ['web'],
+    create: (doc) => ({ id: uid(), type: 'nav', name: 'Nawigacja', title: [t(doc.brand.name)], links: ['O nas', 'Oferta', 'Kontakt'], style: { padX: 72, bp: { tablet: { padX: 40 }, mobile: { padX: 20 } } } }),
+  },
+  {
+    id: 'cards',
+    group: 'Logika',
+    label: 'Karty z danych',
+    icon: 'loop',
+    hint: 'Sekcja powtórzona dla każdego elementu tablicy, ułożona w siatkę. Liczba kolumn zależy od ekranu.',
+    keywords: 'karty siatka grid produkty powtarzaj cards',
+    targets: ['web', 'email', 'pdf'],
+    create: (doc) => {
+      const a = firstArray(doc);
+      const path = a?.path ?? 'items';
+      const kids = a?.field.children ?? [];
+      const name = kids.find((k) => k.type === 'text') ?? kids[0];
+      const other = kids.find((k) => k !== name);
+      return section(
+        'Karty z danych',
+        [text('strong', [v(`item.${name?.key ?? 'name'}`)]), ...(other ? [text('small', [v(`item.${other.key}`)])] : [])],
+        { repeat: { source: path, itemName: 'item' }, style: { cols: 3, gap: 20, marginTop: 16, bp: { tablet: { cols: 2 }, mobile: { cols: 1 } } } },
+      );
+    },
+  },
+  {
     id: 'tabs',
     group: 'Tylko w innych dokumentach',
     label: 'Zakładki (Tabs)',
