@@ -15,7 +15,10 @@ or a responsive page with styles for desktop, tablet and mobile.
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)
 ![Vitest](https://img.shields.io/badge/tested_with-Vitest-6E9F18?logo=vitest&logoColor=white)
+[![Docs](https://img.shields.io/badge/docs-VitePress-1D5BD8)](https://33dew.github.io/forma/)
 
+[Documentation](https://33dew.github.io/forma/) ·
+[Live demo](https://33dew.github.io/forma/app/) ·
 [Features](#features) ·
 [Run it](#run-it) ·
 [PDF](#pdf) ·
@@ -27,7 +30,7 @@ or a responsive page with styles for desktop, tablet and mobile.
 
 </div>
 
-<img src="docs/cover.jpg" alt="Forma: an invoice email in the editor, with compatibility warnings for Outlook, Gmail and Apple Mail">
+<img src="docs/public/cover.jpg" alt="Forma: an invoice email in the editor, with compatibility warnings for Outlook, Gmail and Apple Mail">
 
 ---
 
@@ -48,13 +51,13 @@ The interface is in Polish, because the first templates are Polish invoices.
 
 | | |
 | :---: | :---: |
-| ![The invoice template with field pills and a loop over items](docs/screenshots/pdf-template.jpg) | ![The same invoice filled with data and the loop settings of the items table](docs/screenshots/pdf-values.jpg) |
+| ![The invoice template with field pills and a loop over items](docs/public/screenshots/pdf-template.jpg) | ![The same invoice filled with data and the loop settings of the items table](docs/public/screenshots/pdf-values.jpg) |
 | A template with fields and a loop | The same template with data |
-| ![A 34-item invoice split into two pages with a repeated header](docs/screenshots/pdf-pages.jpg) | ![The formula editor for the VAT amount of each row](docs/screenshots/pdf-formula.jpg) |
+| ![A 34-item invoice split into two pages with a repeated header](docs/public/screenshots/pdf-pages.jpg) | ![The formula editor for the VAT amount of each row](docs/public/screenshots/pdf-formula.jpg) |
 | Two pages with a carried-over subtotal | A per-row formula, checked on every dataset |
-| ![The email editor with numbered compatibility issues](docs/screenshots/email-compat.jpg) | ![The email in Outlook, Apple Mail dark and iOS Mail dark side by side](docs/screenshots/email-split.jpg) |
+| ![The email editor with numbered compatibility issues](docs/public/screenshots/email-compat.jpg) | ![The email in Outlook, Apple Mail dark and iOS Mail dark side by side](docs/public/screenshots/email-split.jpg) |
 | Compatibility issues pinned to blocks | Outlook, Apple Mail and iOS Mail side by side |
-| ![A cafe page on desktop, tablet and mobile with the breakpoint table in the inspector](docs/screenshots/web-breakpoints.jpg) | ![The exported page with media queries at three widths](docs/screenshots/web-split.jpg) |
+| ![A cafe page on desktop, tablet and mobile with the breakpoint table in the inspector](docs/public/screenshots/web-breakpoints.jpg) | ![The exported page with media queries at three widths](docs/public/screenshots/web-split.jpg) |
 | Overrides per screen, inherited values in grey | The exported HTML at 1280, 810 and 390 px |
 
 > Forma is at version 0.1. PDF, email and web work end to end. A server-side render API is next.
@@ -68,7 +71,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The editor starts with a sample invoice and four datasets. Switch to **Email** in the top bar for the invoice email, or to **Web** for a cafe page.
+Open http://localhost:5173, or try the [live demo](https://33dew.github.io/forma/app/) without installing anything. The editor starts with a sample invoice and four datasets. Switch to **Email** in the top bar for the invoice email, or to **Web** for a cafe page.
 
 ```bash
 npm test
@@ -160,6 +163,10 @@ src/data      sample invoice, invoice email and cafe page
 ```
 
 The renderer does not know about the editor. The editor adds selection and inline editing through a small `Decorations` interface, so the same code draws the canvas, the preview and the print.
+
+## Documentation
+
+The full guide, the expression reference and the template format are at **[33dew.github.io/forma](https://33dew.github.io/forma/)**. The source is in [`docs/`](docs).
 
 ## License
 

@@ -10,7 +10,11 @@ dist
 .dev
 *.md
 !README.md
+!docs/**/*.md
 CLAUDE.md
 AGENTS.md
 .claude
 .cursor
+docs/node_modules
+docs/.vitepress/dist
+docs/.vitepress/cache
